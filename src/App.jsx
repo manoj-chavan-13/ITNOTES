@@ -103,7 +103,7 @@ const GlobalStyles = () => (
 );
 
 // --- API CONFIG ---
-const API_URL = "https://backend-demo-qjeq.onrender.com";
+const API_URL = "https://backend-demo-qjeq.onrender.com/api";
 const api = axios.create({ baseURL: API_URL });
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("notesHubToken");
