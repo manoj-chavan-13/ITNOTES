@@ -10,9 +10,8 @@ import {
   ChevronRight,
   ArrowRight,
   CheckCircle2,
-  ShoppingBag,
+  Sparkles,
   Filter,
-  Lock,
   Github,
   Twitter,
   Linkedin,
@@ -20,17 +19,33 @@ import {
   Loader2,
   ChevronLeft,
   Zap,
-  Sparkles,
   LayoutGrid,
   ListFilter,
   GraduationCap,
-  PlayCircle,
   ShieldCheck,
   Mail,
+  Heart,
+  UploadCloud,
+  Bell,
+  User,
+  Settings,
+  LogOut,
+  Bookmark,
+  Calendar,
+  TrendingUp,
+  Trophy,
+  Share2,
+  MoreHorizontal,
+  Flame,
+  Lock,
+  UserPlus,
+  Eye,
+  EyeOff,
+  AlertTriangle,
+  Home,
 } from "lucide-react";
 
 // --- 0. GLOBAL STYLES & FONTS ---
-// Injecting professional font 'Plus Jakarta Sans' for that modern EdTech feel
 const GlobalStyles = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -41,8 +56,16 @@ const GlobalStyles = () => (
     
     body {
       font-family: var(--font-sans);
-      background-color: #F8FAFC; /* Slate 50 */
+      background-color: #FAFAFA;
+      color: #0F172A;
+      overflow-x: hidden;
     }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
     .glass-panel {
       background: rgba(255, 255, 255, 0.7);
@@ -52,42 +75,69 @@ const GlobalStyles = () => (
     }
     
     .glass-nav {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(20px);
       border-bottom: 1px solid rgba(226, 232, 240, 0.6);
     }
 
-    .text-gradient {
-      background: linear-gradient(135deg, #0F172A 0%, #334155 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .animate-enter {
+      animation: enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     
-    .text-gradient-blue {
-      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .hero-gradient {
+      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
     }
   `}</style>
 );
 
-// --- 1. MOCK DATA SERVICE ---
+// --- 1. MOCK DATA & API SERVICE ---
+const DEMO_USER = {
+  id: "u1",
+  name: "Alex Johnson",
+  email: "demo@student.edu",
+  avatar: "AJ",
+  role: "Student",
+  stats: { downloads: 42, contributions: 3, saved: 15 },
+  recent: [101, 103],
+};
 
 const MOCK_DB = {
-  user: {
-    id: "u1",
-    name: "Alex Johnson",
-    email: "alex@student.edu",
-    avatar: "AJ",
-    isPro: false,
-  },
   subjects: [
-    { id: "DSA", label: "Data Structures", color: "purple" },
-    { id: "OS", label: "Operating Systems", color: "blue" },
-    { id: "CN", label: "Computer Networks", color: "cyan" },
-    { id: "DBMS", label: "Database Mgmt", color: "emerald" },
-    { id: "AI", label: "Artificial Intel", color: "rose" },
-    { id: "Web", label: "Web Technologies", color: "orange" },
+    { id: "DSA", label: "Data Structures", color: "purple", icon: "Database" },
+    { id: "OS", label: "Operating Systems", color: "blue", icon: "Cpu" },
+    { id: "CN", label: "Computer Networks", color: "cyan", icon: "Globe" },
+    { id: "DBMS", label: "Database Mgmt", color: "emerald", icon: "Server" },
+    { id: "AI", label: "Artificial Intel", color: "rose", icon: "Brain" },
+    { id: "Web", label: "Web Technologies", color: "orange", icon: "Layout" },
+  ],
+  contributors: [
+    {
+      id: 1,
+      name: "Sarah Lee",
+      role: "Top Contributor",
+      points: 1250,
+      avatar: "SL",
+    },
+    {
+      id: 2,
+      name: "David Chen",
+      role: "Verified Author",
+      points: 980,
+      avatar: "DC",
+    },
+    {
+      id: 3,
+      name: "Priya Patel",
+      role: "Exam Specialist",
+      points: 850,
+      avatar: "PP",
+    },
   ],
   resources: [
     {
@@ -100,7 +150,6 @@ const MOCK_DB = {
       unit: "All Units",
       isPremium: false,
       date: "2024-02-15",
-      price: 0,
       author: "Top Ranker '23",
       desc: "Comprehensive handwritten notes covering Arrays, Linked Lists, Trees, Graphs, and Hashing algorithms with time complexity analysis.",
     },
@@ -114,7 +163,6 @@ const MOCK_DB = {
       unit: "Unit 3",
       isPremium: false,
       date: "2024-02-10",
-      price: 0,
       author: "Prof. Smith",
       desc: "Deep dive into Semaphores, Mutex, and Deadlock handling mechanisms.",
     },
@@ -128,7 +176,6 @@ const MOCK_DB = {
       unit: "2024 Pattern",
       isPremium: true,
       date: "2024-03-01",
-      price: 4.99,
       author: "Exam Cell",
       desc: "Verified step-by-step solutions for the latest end-semester examination.",
     },
@@ -142,7 +189,6 @@ const MOCK_DB = {
       unit: "Unit 4",
       isPremium: false,
       date: "2024-01-20",
-      price: 0,
       author: "NetAcad",
       desc: "Visual guide to IPv4, IPv6, and Classless Inter-Domain Routing (CIDR).",
     },
@@ -156,7 +202,6 @@ const MOCK_DB = {
       unit: "Full Syllabus",
       isPremium: true,
       date: "2024-02-28",
-      price: 9.99,
       author: "Frontend Masters",
       desc: "Single page cheat sheet for Hooks, Redux, and Context API.",
     },
@@ -170,7 +215,6 @@ const MOCK_DB = {
       unit: "Lab 1-5",
       isPremium: false,
       date: "2024-01-15",
-      price: 0,
       author: "Lab Assistant",
       desc: "50+ Practice queries for Joins, Subqueries, and Normalization.",
     },
@@ -184,7 +228,6 @@ const MOCK_DB = {
       unit: "Unit 2",
       isPremium: false,
       date: "2024-03-05",
-      price: 0,
       author: "AI Club",
       desc: "Introduction to Perceptrons, Backpropagation, and Activation Functions.",
     },
@@ -198,29 +241,67 @@ const MOCK_DB = {
       unit: "Adv Topic",
       isPremium: true,
       date: "2024-03-10",
-      price: 2.99,
       author: "Tech Lead",
       desc: "Load balancing, Caching, and Database sharding strategies.",
     },
   ],
 };
 
+// Simulated Backend API
 const MockAPI = {
   getResources: () =>
     new Promise((resolve) =>
       setTimeout(() => resolve([...MOCK_DB.resources]), 800)
     ),
-  login: (email, pass) =>
+
+  // Simulated Auth
+  login: (email, password) =>
     new Promise((resolve, reject) => {
       setTimeout(() => {
-        email === "demo@student.com" && pass === "demo"
-          ? resolve(MOCK_DB.user)
-          : reject("Invalid credentials");
-      }, 1000);
+        // For demo, accept any valid email/pass, but check specific demo credentials for specific user
+        if (email && password.length >= 4) {
+          const user = { ...DEMO_USER, email };
+          localStorage.setItem("notesHubUser", JSON.stringify(user));
+          resolve(user);
+        } else {
+          reject(new Error("Invalid credentials"));
+        }
+      }, 1500);
     }),
+
+  register: (name, email, password) =>
+    new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (email && password) {
+          const newUser = {
+            ...DEMO_USER,
+            name,
+            email,
+            stats: { downloads: 0, contributions: 0, saved: 0 },
+          };
+          localStorage.setItem("notesHubUser", JSON.stringify(newUser));
+          resolve(newUser);
+        } else {
+          reject(new Error("Registration failed"));
+        }
+      }, 1500);
+    }),
+
+  logout: () =>
+    new Promise((resolve) => {
+      setTimeout(() => {
+        localStorage.removeItem("notesHubUser");
+        resolve();
+      }, 500);
+    }),
+
+  getCurrentUser: () => {
+    const stored = localStorage.getItem("notesHubUser");
+    return stored ? JSON.parse(stored) : null;
+  },
 };
 
-// --- 2. UI COMPONENTS ---
+// --- 2. UI PRIMITIVES ---
 
 const Badge = ({ children, color = "blue", className = "" }) => {
   const styles = {
@@ -252,6 +333,7 @@ const Button = ({
   onClick,
   className = "",
   size = "md",
+  type = "button",
 }) => {
   const sizes = {
     sm: "px-3 py-1.5 text-xs",
@@ -272,10 +354,12 @@ const Button = ({
       "bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 border border-orange-400/20",
     outline:
       "border-2 border-slate-200 text-slate-700 hover:border-slate-900 hover:text-slate-900",
+    danger: "bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200",
   };
 
   return (
     <button
+      type={type}
       onClick={onClick}
       disabled={loading}
       className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
@@ -290,208 +374,422 @@ const Button = ({
   );
 };
 
-// --- 3. COMPLEX SECTIONS ---
-
-const Sidebar = ({ activeFilter, setActiveFilter, subjects, types }) => (
-  <div className="w-64 shrink-0 hidden lg:block sticky top-24 h-[calc(100vh-6rem)] overflow-y-auto pr-4 scrollbar-thin">
-    <div className="space-y-8">
-      {/* Categories */}
-      <div>
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 px-2">
-          Resource Type
-        </h3>
-        <div className="space-y-1">
-          {types.map((type) => (
-            <button
-              key={type.id}
-              onClick={() =>
-                setActiveFilter((prev) => ({ ...prev, type: type.id }))
-              }
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeFilter.type === type.id
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <type.icon
-                  size={16}
-                  className={
-                    activeFilter.type === type.id
-                      ? "text-blue-600"
-                      : "text-slate-400"
-                  }
-                />
-                {type.label}
-              </span>
-              {activeFilter.type === type.id && (
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Subjects */}
-      <div>
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 px-2">
-          Subjects
-        </h3>
-        <div className="space-y-1">
-          <button
-            onClick={() =>
-              setActiveFilter((prev) => ({ ...prev, subject: "all" }))
-            }
-            className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-              activeFilter.subject === "all"
-                ? "text-slate-900 bg-slate-100"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            All Subjects
-          </button>
-          {subjects.map((sub) => (
-            <button
-              key={sub.id}
-              onClick={() =>
-                setActiveFilter((prev) => ({ ...prev, subject: sub.id }))
-              }
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                activeFilter.subject === sub.id
-                  ? "bg-slate-50 text-slate-900 font-semibold"
-                  : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full bg-${sub.color}-500`} />
-              {sub.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Premium Filter */}
-      <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 text-white relative overflow-hidden group cursor-pointer">
-        <div className="absolute top-0 right-0 -mt-2 -mr-2 w-16 h-16 bg-white/10 rounded-full blur-xl group-hover:bg-white/20 transition-all"></div>
-        <h4 className="font-bold relative z-10">Go Premium</h4>
-        <p className="text-xs text-slate-300 mt-1 relative z-10 mb-3">
-          Access exclusive cheat sheets.
-        </p>
-        <button
-          onClick={() => setActiveFilter({ type: "premium", subject: "all" })}
-          className="w-full py-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-semibold transition-colors border border-white/10"
-        >
-          View Store
-        </button>
-      </div>
+const Toast = ({ message, type = "success", onClose }) => (
+  <div className="fixed bottom-6 right-6 z-[100] animate-enter">
+    <div
+      className={`flex items-center gap-3 px-6 py-4 rounded-xl shadow-2xl border ${
+        type === "success"
+          ? "bg-white border-emerald-100 text-emerald-900"
+          : type === "error"
+          ? "bg-white border-rose-100 text-rose-900"
+          : "bg-white border-blue-100 text-blue-900"
+      }`}
+    >
+      {type === "success" ? (
+        <CheckCircle2 className="text-emerald-500" size={20} />
+      ) : type === "error" ? (
+        <AlertCircle className="text-rose-500" size={20} />
+      ) : (
+        <Sparkles className="text-blue-500" size={20} />
+      )}
+      <span className="font-medium text-sm">{message}</span>
     </div>
   </div>
 );
 
-const ResourceGrid = ({ resources, loading, onOpen }) => {
-  if (loading) {
-    return (
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div
-            key={i}
-            className="bg-white h-64 rounded-2xl border border-slate-100 shadow-sm animate-pulse"
-          />
-        ))}
-      </div>
-    );
-  }
+// --- 3. PAGE COMPONENTS ---
 
-  if (resources.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 text-center bg-white rounded-3xl border border-slate-200 border-dashed">
-        <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
-          <Search className="text-slate-400" size={32} />
-        </div>
-        <h3 className="text-xl font-bold text-slate-900">No resources found</h3>
-        <p className="text-slate-500 max-w-sm mt-2">
-          We couldn't find any notes matching your current filters. Try
-          adjusting your search.
-        </p>
+const NotFoundView = ({ navigate }) => (
+  <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 animate-enter">
+    <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6">
+      <AlertTriangle size={48} className="text-slate-400" />
+    </div>
+    <h1 className="text-4xl font-extrabold text-slate-900 mb-4">
+      Page Not Found
+    </h1>
+    <p className="text-slate-500 max-w-md mb-8">
+      Sorry, we couldn't find the page you're looking for. It might have been
+      moved or doesn't exist.
+    </p>
+    <Button onClick={() => navigate("home")} icon={Home}>
+      Back to Home
+    </Button>
+  </div>
+);
+
+const AuthLayout = ({ title, subtitle, children }) => (
+  <div className="min-h-[80vh] flex items-center justify-center px-4 animate-enter">
+    <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-200 shadow-xl w-full max-w-md relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-purple-600"></div>
+      <div className="text-center mb-8">
+        <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
+        <p className="text-slate-500 mt-2 text-sm">{subtitle}</p>
       </div>
-    );
-  }
+      {children}
+    </div>
+  </div>
+);
+
+const LoginView = ({ onLogin, navigate }) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showPass, setShowPass] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    const email = e.target.email.value;
+    const password = e.target.password.value;
+
+    try {
+      await MockAPI.login(email, password);
+      onLogin(); // Update global state
+    } catch (err) {
+      setError("Invalid email or password. Try 'demo@student.edu' / 'pass'");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {resources.map((item) => (
-        <div
-          key={item.id}
-          onClick={() => onOpen(item)}
-          className="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 cursor-pointer flex flex-col h-full relative"
-        >
-          {item.isPremium && (
-            <div className="absolute top-4 right-4 text-amber-500">
-              <Star size={18} fill="currentColor" />
-            </div>
-          )}
-
-          <div className="flex items-center gap-3 mb-4">
-            <div
-              className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold ${
-                item.subject === "DSA"
-                  ? "bg-purple-100 text-purple-700"
-                  : item.subject === "OS"
-                  ? "bg-blue-100 text-blue-700"
-                  : item.subject === "Web"
-                  ? "bg-orange-100 text-orange-700"
-                  : "bg-emerald-100 text-emerald-700"
-              }`}
-            >
-              {item.subject.substring(0, 2)}
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                {item.type === "pyq" ? "Question Paper" : "Lecture Note"}
-              </p>
-              <p className="text-xs text-slate-400">{item.date}</p>
-            </div>
+    <AuthLayout
+      title="Welcome Back"
+      subtitle="Sign in to access your dashboard"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="p-3 bg-rose-50 text-rose-600 text-sm rounded-lg flex items-center gap-2">
+            <AlertCircle size={16} /> {error}
           </div>
+        )}
 
-          <h3 className="text-lg font-bold text-slate-900 mb-2 leading-snug group-hover:text-blue-600 transition-colors">
-            {item.title}
-          </h3>
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+            Email Address
+          </label>
+          <input
+            name="email"
+            type="email"
+            defaultValue="demo@student.edu"
+            required
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-medium"
+            placeholder="name@university.edu"
+          />
+        </div>
 
-          <p className="text-sm text-slate-500 mb-6 line-clamp-2 leading-relaxed">
-            {item.desc}
-          </p>
-
-          <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-4 text-xs font-semibold text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <Download size={14} /> {item.downloads}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Star
-                  size={14}
-                  className="text-amber-400"
-                  fill="currentColor"
-                />{" "}
-                {item.rating}
-              </span>
-            </div>
-
-            {item.isPremium ? (
-              <span className="text-sm font-bold text-slate-900 bg-amber-50 text-amber-700 px-2 py-1 rounded-md border border-amber-100">
-                ${item.price}
-              </span>
-            ) : (
-              <div className="flex items-center gap-1 text-xs font-bold text-blue-600 opacity-0 group-hover:opacity-100 transition-all transform translate-x-[-10px] group-hover:translate-x-0">
-                Read Now <ArrowRight size={12} />
-              </div>
-            )}
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              name="password"
+              type={showPass ? "text" : "password"}
+              defaultValue="demo123"
+              required
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-medium pr-10"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPass(!showPass)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
         </div>
-      ))}
+
+        <div className="flex items-center justify-between text-xs font-medium">
+          <label className="flex items-center gap-2 text-slate-600 cursor-pointer">
+            <input
+              type="checkbox"
+              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            />
+            Remember me
+          </label>
+          <button type="button" className="text-blue-600 hover:underline">
+            Forgot password?
+          </button>
+        </div>
+
+        <Button
+          type="submit"
+          loading={loading}
+          className="w-full justify-center mt-2"
+        >
+          Sign In
+        </Button>
+
+        <div className="text-center text-xs text-slate-500 mt-6">
+          Don't have an account?{" "}
+          <button
+            type="button"
+            onClick={() => navigate("register")}
+            className="text-blue-600 font-bold hover:underline"
+          >
+            Create one
+          </button>
+        </div>
+      </form>
+    </AuthLayout>
+  );
+};
+
+const RegisterView = ({ onLogin, navigate }) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    const name = e.target.name.value;
+    const email = e.target.email.value;
+    const password = e.target.password.value;
+
+    try {
+      await MockAPI.register(name, email, password);
+      onLogin();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <AuthLayout
+      title="Create Account"
+      subtitle="Join 15,000+ engineering students"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="p-3 bg-rose-50 text-rose-600 text-sm rounded-lg flex items-center gap-2">
+            <AlertCircle size={16} /> {error}
+          </div>
+        )}
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+            Full Name
+          </label>
+          <input
+            name="name"
+            type="text"
+            required
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-medium"
+            placeholder="John Doe"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+            Email Address
+          </label>
+          <input
+            name="email"
+            type="email"
+            required
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-medium"
+            placeholder="name@university.edu"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+            Password
+          </label>
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={6}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-medium"
+            placeholder="Create a strong password"
+          />
+        </div>
+
+        <Button
+          type="submit"
+          loading={loading}
+          className="w-full justify-center mt-2"
+        >
+          Create Account
+        </Button>
+
+        <div className="text-center text-xs text-slate-500 mt-6">
+          Already have an account?{" "}
+          <button
+            type="button"
+            onClick={() => navigate("login")}
+            className="text-blue-600 font-bold hover:underline"
+          >
+            Sign in
+          </button>
+        </div>
+      </form>
+    </AuthLayout>
+  );
+};
+
+const DashboardView = ({ user, resources, navigate }) => {
+  const savedResources = resources.slice(0, 2);
+
+  if (!user) return null; // Should be handled by protected route, but safety check
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 animate-enter">
+      {/* Welcome Banner */}
+      <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
+        <div className="relative z-10">
+          <h1 className="text-3xl font-bold mb-2">
+            Welcome back, {user.name.split(" ")[0]}! 👋
+          </h1>
+          <p className="text-slate-300 max-w-xl">
+            You've maintained a 3-day streak. Your exam prep for "Operating
+            Systems" is 60% complete.
+          </p>
+
+          <div className="flex gap-8 mt-8">
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold">{user.stats.downloads}</span>
+              <span className="text-xs text-slate-400 uppercase tracking-wider">
+                Downloads
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold">{user.stats.saved}</span>
+              <span className="text-xs text-slate-400 uppercase tracking-wider">
+                Saved Notes
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold text-emerald-400">
+                {user.stats.contributions}
+              </span>
+              <span className="text-xs text-slate-400 uppercase tracking-wider">
+                Contributions
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Content: Saved/Recent */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-slate-900">
+              Continue Learning
+            </h2>
+            <button
+              onClick={() => navigate("library")}
+              className="text-sm text-blue-600 font-medium hover:underline"
+            >
+              View Library
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {savedResources.map((item) => (
+              <div
+                key={item.id}
+                className="group bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer"
+              >
+                <div
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                    item.subject === "DSA"
+                      ? "bg-purple-100 text-purple-600"
+                      : "bg-blue-100 text-blue-600"
+                  }`}
+                >
+                  <BookOpen size={20} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-bold text-slate-900 truncate">
+                    {item.title}
+                  </h4>
+                  <p className="text-sm text-slate-500">
+                    {item.subject} • {item.unit}
+                  </p>
+                </div>
+                <Button size="sm" variant="secondary" icon={ArrowRight}>
+                  Resume
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6">
+            <h3 className="font-bold text-slate-900 mb-4">Exam Schedule</h3>
+            <div className="space-y-3">
+              <div className="flex items-center gap-4 text-sm text-slate-600">
+                <Calendar size={18} className="text-slate-400" />
+                <span className="flex-1">Operating Systems End-Sem</span>
+                <Badge color="rose">In 12 Days</Badge>
+              </div>
+              <div className="flex items-center gap-4 text-sm text-slate-600">
+                <Calendar size={18} className="text-slate-400" />
+                <span className="flex-1">DBMS Practical Exam</span>
+                <Badge color="orange">In 18 Days</Badge>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sidebar: Recommendations */}
+        <div className="space-y-6">
+          <h2 className="text-xl font-bold text-slate-900">Recommended</h2>
+          <div className="bg-gradient-to-b from-blue-50 to-white border border-blue-100 rounded-2xl p-6">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white mb-4">
+              <Sparkles size={20} />
+            </div>
+            <h3 className="font-bold text-slate-900 mb-2">Master React.js</h3>
+            <p className="text-sm text-slate-600 mb-4">
+              New cheat sheets added for the 2025 web development syllabus.
+            </p>
+            <Button
+              variant="primary"
+              className="w-full justify-center"
+              onClick={() => navigate("store")}
+            >
+              View Cheat Sheets
+            </Button>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6">
+            <h3 className="font-bold text-slate-900 mb-4">Leaderboard</h3>
+            <div className="space-y-4">
+              {MOCK_DB.contributors.map((c, i) => (
+                <div key={c.id} className="flex items-center gap-3">
+                  <div className="w-6 text-sm font-bold text-slate-400">
+                    #{i + 1}
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-700">
+                    {c.avatar}
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-sm font-bold text-slate-900">
+                      {c.name}
+                    </div>
+                    <div className="text-xs text-slate-500">{c.points} pts</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
 
-// --- 4. MAIN APP LOGIC ---
+// --- 4. MAIN LAYOUT & LOGIC ---
 
 export default function App() {
   const [view, setView] = useState("home");
@@ -503,15 +801,64 @@ export default function App() {
     type: "all",
     subject: "all",
   });
+  const [toast, setToast] = useState(null);
   const [search, setSearch] = useState("");
-  const [cartCount, setCartCount] = useState(0);
 
+  // Auth State
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  // Initial Load
   useEffect(() => {
+    // Check local storage for session
+    const user = MockAPI.getCurrentUser();
+    if (user) setCurrentUser(user);
+    setAuthLoading(false);
+
+    // Fetch Resources
     MockAPI.getResources().then((data) => {
       setResources(data);
       setLoading(false);
     });
   }, []);
+
+  const showToast = (msg, type = "success") => {
+    setToast({ message: msg, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleNav = (target) => {
+    // Protected Routes Check
+    if (target === "dashboard" && !currentUser) {
+      setView("login");
+      showToast("Please sign in to access dashboard", "error");
+    } else {
+      setView(target);
+      setActiveItem(null);
+    }
+
+    setMobileMenu(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (target === "library") setActiveFilter({ type: "all", subject: "all" });
+    if (target === "pyqs") setActiveFilter({ type: "pyq", subject: "all" });
+    if (target === "store")
+      setActiveFilter({ type: "premium", subject: "all" });
+  };
+
+  const handleLogin = () => {
+    const user = MockAPI.getCurrentUser();
+    setCurrentUser(user);
+    setView("dashboard");
+    showToast(`Welcome back, ${user.name.split(" ")[0]}!`);
+  };
+
+  const handleLogout = async () => {
+    await MockAPI.logout();
+    setCurrentUser(null);
+    setView("home");
+    showToast("Successfully signed out");
+  };
 
   const filteredResources = resources.filter((item) => {
     const typeMatch =
@@ -527,58 +874,91 @@ export default function App() {
     return typeMatch && subMatch && searchMatch;
   });
 
-  const handleNav = (target) => {
-    setView(target);
-    setActiveItem(null);
-    setMobileMenu(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  // Views Mapping
+  const renderView = () => {
+    if (activeItem) return null; // Handled by overlay
 
-    // Auto-set filter based on nav
-    if (target === "library") setActiveFilter({ type: "all", subject: "all" });
-    if (target === "pyqs") setActiveFilter({ type: "pyq", subject: "all" });
-    if (target === "store")
-      setActiveFilter({ type: "premium", subject: "all" });
+    switch (view) {
+      case "home":
+        return (
+          <HomeView
+            resources={resources}
+            navigate={handleNav}
+            setActiveItem={setActiveItem}
+          />
+        );
+      case "dashboard":
+        return (
+          <DashboardView
+            user={currentUser}
+            resources={resources}
+            navigate={handleNav}
+          />
+        );
+      case "library":
+      case "pyqs":
+      case "store":
+        return (
+          <LibraryView
+            resources={filteredResources}
+            loading={loading}
+            activeFilter={activeFilter}
+            setActiveFilter={setActiveFilter}
+            setActiveItem={setActiveItem}
+            viewType={view}
+          />
+        );
+      case "login":
+        return <LoginView onLogin={handleLogin} navigate={handleNav} />;
+      case "register":
+        return <RegisterView onLogin={handleLogin} navigate={handleNav} />;
+      default:
+        return <NotFoundView navigate={handleNav} />;
+    }
   };
 
+  if (authLoading)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="animate-spin text-blue-600" size={32} />
+      </div>
+    );
+
   return (
-    <div className="min-h-screen text-slate-900">
+    <div className="min-h-screen text-slate-900 flex flex-col hero-gradient">
       <GlobalStyles />
+      {toast && <Toast message={toast.message} type={toast.type} />}
 
       {/* --- HEADER --- */}
       <header className="fixed top-0 inset-x-0 z-50 glass-nav">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center gap-12">
+          <div className="flex items-center gap-8">
             <div
               onClick={() => handleNav("home")}
-              className="flex items-center gap-2.5 cursor-pointer group"
+              className="flex items-center gap-3 cursor-pointer group"
             >
-              <div className="w-9 h-9 bg-slate-900 text-white rounded-lg flex items-center justify-center font-bold text-lg shadow-xl shadow-slate-900/10 transition-transform group-hover:scale-105">
+              <div className="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center font-extrabold text-xl shadow-xl shadow-slate-900/10 transition-transform group-hover:scale-105">
                 IT
               </div>
-              <span className="text-lg font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+              <span className="text-xl font-bold tracking-tight text-slate-900">
                 NotesHub
               </span>
             </div>
 
-            {/* Desktop Nav Links */}
-            <nav className="hidden md:flex items-center gap-8">
-              {[
-                { id: "home", label: "Home" },
-                { id: "library", label: "Library" },
-                { id: "pyqs", label: "Exam Prep" },
-                { id: "store", label: "Premium Store" },
-              ].map((link) => (
+            {/* Desktop Nav */}
+            <nav className="hidden md:flex items-center gap-1">
+              {["home", "library", "pyqs", "dashboard"].map((tab) => (
                 <button
-                  key={link.id}
-                  onClick={() => handleNav(link.id)}
-                  className={`text-sm font-semibold transition-colors ${
-                    view === link.id
-                      ? "text-blue-600"
+                  key={tab}
+                  onClick={() => handleNav(tab)}
+                  className={`capitalize px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                    view === tab
+                      ? "bg-slate-100 text-slate-900"
                       : "text-slate-500 hover:text-slate-900"
                   }`}
                 >
-                  {link.label}
+                  {tab === "pyqs" ? "Exam Prep" : tab}
                 </button>
               ))}
             </nav>
@@ -590,31 +970,52 @@ export default function App() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search notes..."
+                placeholder="Search resources..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-4 py-2 bg-slate-100 hover:bg-white focus:bg-white border border-transparent focus:border-blue-200 rounded-full text-sm w-64 transition-all outline-none focus:ring-4 focus:ring-blue-500/10"
+                className="pl-9 pr-4 py-2 bg-white hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-200 rounded-full text-sm w-64 transition-all outline-none focus:ring-4 focus:ring-blue-500/10 shadow-sm"
               />
             </div>
 
-            <button className="relative p-2 text-slate-500 hover:text-slate-900 transition-colors">
-              <ShoppingBag size={20} />
-              {cartCount > 0 && (
-                <span className="absolute top-0 right-0 w-4 h-4 bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full border border-white">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            {currentUser ? (
+              <>
+                <button className="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+                  <Bell size={20} />
+                  <span className="absolute top-1.5 right-2 w-2 h-2 bg-rose-500 rounded-full border border-white"></span>
+                </button>
+                <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
 
-            <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                {/* User Dropdown Trigger */}
+                <div className="flex items-center gap-3 group relative cursor-pointer">
+                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold">
+                    {currentUser.avatar}
+                  </div>
+                  <span className="hidden sm:block text-sm font-bold text-slate-700">
+                    {currentUser.name.split(" ")[0]}
+                  </span>
 
-            <Button
-              variant="primary"
-              size="sm"
-              className="hidden sm:inline-flex"
-            >
-              Sign In
-            </Button>
+                  {/* Dropdown Menu */}
+                  <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all transform translate-y-2 group-hover:translate-y-0">
+                    <button
+                      onClick={() => handleNav("dashboard")}
+                      className="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 flex items-center gap-2"
+                    >
+                      <LayoutGrid size={16} /> Dashboard
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-3 py-2 rounded-lg text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                    >
+                      <LogOut size={16} /> Sign Out
+                    </button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <Button onClick={() => handleNav("login")} size="sm">
+                Sign In
+              </Button>
+            )}
 
             <button
               onClick={() => setMobileMenu(!mobileMenu)}
@@ -626,207 +1027,13 @@ export default function App() {
         </div>
       </header>
 
-      {/* --- PAGE CONTENT --- */}
-      <main className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto min-h-[85vh]">
-        {/* VIEW: HOME */}
-        {view === "home" && (
-          <div className="space-y-32">
-            {/* Hero Section */}
-            <section className="relative">
-              <div className="max-w-4xl mx-auto text-center space-y-8 pt-12">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold uppercase tracking-widest animate-in fade-in slide-in-from-bottom-4 duration-700">
-                  <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-                  Updated for 2025 Syllabus
-                </div>
+      {/* --- PAGE CONTENT CONTAINER --- */}
+      <main className="pt-20 pb-20 px-4 sm:px-6 lg:px-8 max-w-[1500px] mx-auto w-full flex-1">
+        {renderView()}
 
-                <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-100">
-                  Engineering notes, <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-                    reimagined.
-                  </span>
-                </h1>
-
-                <p className="text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-                  A massive open-source library of handwritten notes, PYQ
-                  solutions, and premium cheat sheets curated for
-                  high-performance students.
-                </p>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
-                  <Button
-                    size="lg"
-                    onClick={() => handleNav("library")}
-                    icon={ArrowRight}
-                  >
-                    Explore Library
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="secondary"
-                    onClick={() => handleNav("store")}
-                  >
-                    View Premium
-                  </Button>
-                </div>
-              </div>
-
-              {/* Decorative Bento Grid Background Elements */}
-              <div className="absolute top-0 left-0 -z-10 w-full h-full opacity-30 pointer-events-none overflow-hidden">
-                <div className="absolute top-20 left-10 w-64 h-64 bg-purple-200 rounded-full blur-3xl mix-blend-multiply animate-blob"></div>
-                <div className="absolute top-20 right-10 w-64 h-64 bg-blue-200 rounded-full blur-3xl mix-blend-multiply animate-blob animation-delay-2000"></div>
-                <div className="absolute -bottom-32 left-1/2 w-64 h-64 bg-pink-200 rounded-full blur-3xl mix-blend-multiply animate-blob animation-delay-4000"></div>
-              </div>
-            </section>
-
-            {/* Features Bento Grid */}
-            <section>
-              <div className="flex flex-col md:flex-row justify-between items-end mb-12">
-                <div>
-                  <h2 className="text-3xl font-bold text-slate-900">
-                    Why NotesHub?
-                  </h2>
-                  <p className="text-slate-500 mt-2">
-                    More than just PDF downloads.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2 bg-slate-900 text-white rounded-3xl p-8 relative overflow-hidden group">
-                  <div className="relative z-10">
-                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mb-6">
-                      <Zap className="text-yellow-400" />
-                    </div>
-                    <h3 className="text-2xl font-bold mb-2">Instant Search</h3>
-                    <p className="text-slate-300 max-w-sm">
-                      Find any topic from any unit in milliseconds using our
-                      indexed vector search engine.
-                    </p>
-                  </div>
-                  <div className="absolute right-0 bottom-0 w-64 h-64 bg-gradient-to-tl from-blue-600 to-transparent opacity-20 rounded-tl-full"></div>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-6">
-                    <ShieldCheck />
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">
-                    Verified by Toppers
-                  </h3>
-                  <p className="text-slate-500 text-sm">
-                    Every note is reviewed for accuracy before upload.
-                  </p>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                    <LayoutGrid />
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">
-                    Unit-wise Sort
-                  </h3>
-                  <p className="text-slate-500 text-sm">
-                    Don't waste time scrolling. Jump straight to the unit you
-                    need.
-                  </p>
-                </div>
-
-                <div className="md:col-span-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-3xl p-8 relative overflow-hidden">
-                  <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div>
-                      <h3 className="text-2xl font-bold mb-2">
-                        Join 15,000+ Students
-                      </h3>
-                      <p className="text-blue-100">
-                        Get weekly revision tips and exclusive cheat sheets
-                        delivered to your inbox.
-                      </p>
-                    </div>
-                    <div className="flex w-full md:w-auto bg-white/10 p-1 rounded-xl backdrop-blur-sm border border-white/20">
-                      <input
-                        placeholder="Enter email"
-                        className="bg-transparent border-none text-white placeholder-blue-200 focus:ring-0 px-4 py-2 w-full md:w-64 outline-none"
-                      />
-                      <button className="bg-white text-blue-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-blue-50 transition-colors">
-                        Join
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* VIEW: LIBRARY / FILTERING */}
-        {(view === "library" || view === "pyqs" || view === "store") &&
-          !activeItem && (
-            <div className="flex flex-col lg:flex-row gap-8">
-              {/* Sidebar Filters */}
-              <Sidebar
-                activeFilter={activeFilter}
-                setActiveFilter={setActiveFilter}
-                subjects={MOCK_DB.subjects}
-                types={[
-                  { id: "all", label: "All Resources", icon: LayoutGrid },
-                  { id: "note", label: "Lecture Notes", icon: BookOpen },
-                  { id: "pyq", label: "Question Papers", icon: FileText },
-                  {
-                    id: "practical",
-                    label: "Lab Manuals",
-                    icon: GraduationCap,
-                  },
-                  { id: "premium", label: "Premium Store", icon: Sparkles },
-                ]}
-              />
-
-              {/* Main Content Area */}
-              <div className="flex-1 min-w-0">
-                {/* Toolbar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm sticky top-20 z-30">
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-xl font-bold text-slate-900">
-                      {activeFilter.type === "premium"
-                        ? "Premium Store"
-                        : "Library"}
-                    </h2>
-                    <span className="h-6 w-px bg-slate-200"></span>
-                    <span className="text-sm text-slate-500 font-medium">
-                      {filteredResources.length} Results
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="relative lg:hidden">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <input
-                        type="text"
-                        placeholder="Search..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm w-40 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                      />
-                    </div>
-                    <button className="flex items-center gap-2 px-3 py-2 bg-slate-50 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 transition-colors">
-                      <ListFilter size={16} />{" "}
-                      <span className="hidden sm:inline">Sort</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Results Grid */}
-                <ResourceGrid
-                  resources={filteredResources}
-                  loading={loading}
-                  onOpen={setActiveItem}
-                />
-              </div>
-            </div>
-          )}
-
-        {/* VIEW: DETAIL OVERLAY */}
+        {/* DETAIL OVERLAY (Global) */}
         {activeItem && (
-          <div className="animate-in fade-in slide-in-from-bottom-8 duration-500">
+          <div className="animate-enter">
             <button
               onClick={() => setActiveItem(null)}
               className="mb-6 flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors"
@@ -835,106 +1042,66 @@ export default function App() {
             </button>
 
             <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid lg:grid-cols-3">
-              {/* Left: Preview */}
-              <div className="lg:col-span-2 bg-slate-50 p-8 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-center items-center min-h-[400px] relative">
-                <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-50"></div>
-                <div className="relative bg-white shadow-2xl rounded-xl w-3/4 aspect-[3/4] flex flex-col items-center justify-center p-8 text-center border border-slate-100 transform transition-transform hover:scale-[1.02] duration-500">
+              <div className="lg:col-span-2 bg-slate-50 p-8 lg:p-12 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-center items-center min-h-[400px] relative">
+                <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-70"></div>
+                <div className="relative bg-white shadow-2xl rounded-2xl w-3/4 aspect-[3/4] flex flex-col items-center justify-center p-8 text-center border border-slate-100 transform transition-transform hover:scale-[1.02] duration-500">
                   <div
-                    className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 ${
+                    className={`w-20 h-20 rounded-2xl flex items-center justify-center mb-8 shadow-lg ${
                       activeItem.subject === "DSA"
-                        ? "bg-purple-100 text-purple-600"
-                        : "bg-blue-100 text-blue-600"
+                        ? "bg-purple-500 text-white"
+                        : "bg-blue-600 text-white"
                     }`}
                   >
-                    <FileText size={32} />
+                    <FileText size={40} />
                   </div>
-                  <h3 className="font-bold text-slate-900 text-xl mb-2">
+                  <h3 className="font-bold text-slate-900 text-2xl mb-2">
                     {activeItem.title}
                   </h3>
                   <p className="text-sm text-slate-400">
                     Preview Mode • Page 1 of 24
                   </p>
+
                   {activeItem.isPremium && (
                     <div className="mt-8 flex items-center gap-2 bg-amber-50 text-amber-700 px-4 py-2 rounded-full text-sm font-bold border border-amber-100">
-                      <Lock size={14} /> Premium Content
+                      <Sparkles size={14} /> Cheat Sheet
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Right: Details */}
-              <div className="p-8 lg:p-10 flex flex-col">
-                <div className="flex items-start justify-between mb-6">
+              <div className="p-8 lg:p-12 flex flex-col h-full">
+                <div className="flex items-start justify-between mb-8">
                   <Badge
                     color={activeItem.subject === "DSA" ? "purple" : "blue"}
                   >
                     {activeItem.subject}
                   </Badge>
-                  <div className="flex items-center gap-1 text-amber-500 font-bold text-sm">
-                    <Star size={16} fill="currentColor" /> {activeItem.rating}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => showToast("Saved to Dashboard")}
+                      className="p-2 rounded-lg border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-colors"
+                    >
+                      <Bookmark size={18} />
+                    </button>
                   </div>
                 </div>
 
-                <h1 className="text-3xl font-bold text-slate-900 mb-4 leading-tight">
+                <h1 className="text-3xl font-extrabold text-slate-900 mb-6 leading-tight">
                   {activeItem.title}
                 </h1>
-                <p className="text-slate-600 leading-relaxed mb-8">
+                <p className="text-slate-600 leading-relaxed mb-8 text-lg">
                   {activeItem.desc}
                 </p>
 
-                <div className="space-y-4 mb-8">
-                  <div className="flex items-center justify-between text-sm py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Author</span>
-                    <span className="font-semibold text-slate-900">
-                      {activeItem.author}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Unit</span>
-                    <span className="font-semibold text-slate-900">
-                      {activeItem.unit}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Date</span>
-                    <span className="font-semibold text-slate-900">
-                      {activeItem.date}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-auto pt-6">
-                  {activeItem.isPremium ? (
-                    <div className="space-y-3">
-                      <div className="flex items-baseline justify-between mb-2">
-                        <span className="text-sm text-slate-500 font-medium">
-                          One-time purchase
-                        </span>
-                        <span className="text-3xl font-bold text-slate-900">
-                          ${activeItem.price}
-                        </span>
-                      </div>
-                      <Button
-                        variant="premium"
-                        className="w-full justify-center py-4 text-lg"
-                        onClick={() => setCartCount((c) => c + 1)}
-                        icon={ShoppingBag}
-                      >
-                        Buy Now
-                      </Button>
-                      <p className="text-xs text-center text-slate-400 flex items-center justify-center gap-1 mt-3">
-                        <ShieldCheck size={12} /> 30-day money-back guarantee
-                      </p>
-                    </div>
-                  ) : (
-                    <Button
-                      variant="primary"
-                      className="w-full justify-center py-4 text-lg"
-                      icon={Download}
-                    >
-                      Download Free PDF
-                    </Button>
-                  )}
+                <div className="mt-auto space-y-4">
+                  <Button
+                    variant="primary"
+                    className="w-full justify-center py-4 text-lg font-bold shadow-xl shadow-blue-900/10"
+                    icon={Download}
+                    onClick={() => showToast("Download Started")}
+                  >
+                    Download Free PDF
+                  </Button>
                 </div>
               </div>
             </div>
@@ -943,94 +1110,358 @@ export default function App() {
       </main>
 
       {/* --- FOOTER --- */}
-      <footer className="bg-white border-t border-slate-200">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-slate-900 text-white rounded-lg flex items-center justify-center font-bold">
+      <footer className="bg-white border-t border-slate-200 mt-auto">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center font-bold text-lg">
                   IT
                 </div>
                 <span className="text-xl font-bold text-slate-900">
                   NotesHub
                 </span>
               </div>
-              <p className="text-slate-500 text-sm leading-relaxed">
+              <p className="text-slate-500 text-sm leading-relaxed max-w-sm">
                 Empowering the next generation of engineers with accessible,
                 high-quality study resources. Open source and student-first.
               </p>
               <div className="flex gap-4">
-                <button className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-900 hover:text-white transition-all">
-                  <Twitter size={16} />
-                </button>
-                <button className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-900 hover:text-white transition-all">
-                  <Github size={16} />
-                </button>
-                <button className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-900 hover:text-white transition-all">
-                  <Linkedin size={16} />
-                </button>
+                {[Twitter, Github, Linkedin, Mail].map((Icon, i) => (
+                  <button
+                    key={i}
+                    className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 hover:bg-slate-900 hover:text-white transition-all"
+                  >
+                    <Icon size={18} />
+                  </button>
+                ))}
               </div>
             </div>
-
-            <div>
-              <h4 className="font-bold text-slate-900 mb-4">Platform</h4>
-              <ul className="space-y-2 text-sm text-slate-500">
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Browse Library
-                </li>
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Premium Plans
-                </li>
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Become a Contributor
-                </li>
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Success Stories
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-slate-900 mb-4">Support</h4>
-              <ul className="space-y-2 text-sm text-slate-500">
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Help Center
-                </li>
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Report an Issue
-                </li>
-                <li className="hover:text-blue-600 cursor-pointer">
-                  DMCA Policy
-                </li>
-                <li className="hover:text-blue-600 cursor-pointer">
-                  Terms of Service
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
-              <h4 className="font-bold text-slate-900 mb-2">Weekly Digest</h4>
-              <p className="text-xs text-slate-500 mb-4">
-                Get the latest notes and exam tips.
-              </p>
-              <div className="flex gap-2">
-                <input
-                  placeholder="Email"
-                  className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm w-full outline-none focus:border-blue-500"
-                />
-                <button className="bg-slate-900 text-white rounded-lg px-3 py-2">
-                  <Mail size={16} />
-                </button>
+            {/* ... Footer Links ... */}
+            <div className="col-span-1 md:col-span-2 lg:col-span-3 grid grid-cols-2 sm:grid-cols-3 gap-8">
+              <div>
+                <h4 className="font-bold text-slate-900 mb-6">Platform</h4>
+                <ul className="space-y-4 text-sm text-slate-500">
+                  <li
+                    onClick={() => handleNav("library")}
+                    className="hover:text-blue-600 cursor-pointer"
+                  >
+                    Browse Library
+                  </li>
+                  <li
+                    onClick={() => handleNav("store")}
+                    className="hover:text-blue-600 cursor-pointer"
+                  >
+                    Cheat Sheets
+                  </li>
+                  <li
+                    onClick={() => handleNav("404")}
+                    className="hover:text-blue-600 cursor-pointer"
+                  >
+                    Test 404 Page
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 mb-6">Support</h4>
+                <ul className="space-y-4 text-sm text-slate-500">
+                  <li className="hover:text-blue-600 cursor-pointer">
+                    Help Center
+                  </li>
+                  <li className="hover:text-blue-600 cursor-pointer">
+                    Report Issue
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
-
-          <div className="border-t border-slate-100 mt-16 pt-8 text-center text-sm text-slate-400">
-            © 2025 ITNotesHub Inc. All rights reserved. Designed with{" "}
-            <span className="text-red-400">❤</span> for Students.
+          <div className="border-t border-slate-100 mt-20 pt-8 text-sm text-slate-400">
+            © 2025 ITNotesHub Inc. All rights reserved.
           </div>
         </div>
       </footer>
     </div>
   );
 }
+
+// --- SUB-VIEWS (Extracted for cleaner App component) ---
+
+const HomeView = ({ resources, navigate, setActiveItem }) => (
+  <div className="space-y-24 py-12 animate-enter">
+    <section className="relative grid lg:grid-cols-2 gap-12 items-center">
+      <div className="text-left space-y-8">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm text-slate-800 text-xs font-bold uppercase tracking-widest mb-4">
+          <Sparkles size={14} className="text-yellow-500" /> Community Driven •
+          Free Forever
+        </div>
+        <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+          Notes that help you <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
+            Engineered to Excel.
+          </span>
+        </h1>
+        <p className="text-lg md:text-xl text-slate-600 max-w-lg leading-relaxed">
+          The ultimate open-source library for engineering students.
+          High-quality handwritten notes, verified PYQ solutions, and
+          last-minute cheat sheets.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 pt-2">
+          <Button
+            size="lg"
+            onClick={() => navigate("library")}
+            icon={ArrowRight}
+            className="h-14 px-8 text-lg shadow-xl shadow-blue-600/20 hover:shadow-blue-600/30"
+          >
+            Start Learning
+          </Button>
+          <Button
+            size="lg"
+            variant="secondary"
+            onClick={() => navigate("pyqs")}
+            icon={FileText}
+            className="h-14 px-8 text-lg bg-white border-slate-200"
+          >
+            View Papers
+          </Button>
+        </div>
+      </div>
+      <div className="relative hidden lg:block">
+        <div className="absolute inset-0 bg-gradient-to-tr from-blue-100 to-purple-100 rounded-full blur-3xl opacity-60"></div>
+        <div className="relative bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
+          <div className="flex justify-between items-start mb-8">
+            <div>
+              <h3 className="text-2xl font-bold text-slate-900">
+                Data Structures
+              </h3>
+              <p className="text-slate-500">Unit 3: Graph Algorithms</p>
+            </div>
+            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
+              <LayoutGrid size={24} />
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="h-4 bg-slate-200 rounded w-3/4"></div>
+            <div className="h-4 bg-slate-200 rounded w-1/2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div className="flex items-center justify-between mb-8">
+        <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+          <TrendingUp className="text-rose-500" /> Trending Now
+        </h2>
+        <button
+          onClick={() => navigate("library")}
+          className="text-sm font-bold text-blue-600 hover:underline"
+        >
+          View All
+        </button>
+      </div>
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {resources.slice(0, 4).map((item) => (
+          <div
+            key={item.id}
+            onClick={() => setActiveItem(item)}
+            className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer group"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div
+                className={`w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold ${
+                  item.subject === "DSA"
+                    ? "bg-purple-100 text-purple-700"
+                    : "bg-blue-100 text-blue-700"
+                }`}
+              >
+                {item.subject.substring(0, 2)}
+              </div>
+              <div className="text-xs font-bold text-slate-400 flex items-center gap-1">
+                <Star size={12} className="text-amber-400 fill-amber-400" />{" "}
+                {item.rating}
+              </div>
+            </div>
+            <h3 className="font-bold text-slate-900 mb-1 group-hover:text-blue-600 transition-colors line-clamp-2">
+              {item.title}
+            </h3>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+);
+
+const LibraryView = ({
+  resources,
+  loading,
+  activeFilter,
+  setActiveFilter,
+  setActiveItem,
+  viewType,
+}) => (
+  <div className="flex flex-col lg:flex-row gap-8 animate-enter">
+    <div className="w-64 shrink-0 hidden lg:block sticky top-24 h-[calc(100vh-6rem)] overflow-y-auto pr-4">
+      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-8">
+        <div>
+          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
+            Categories
+          </h3>
+          <div className="space-y-1">
+            {[
+              { id: "all", label: "All Resources", icon: LayoutGrid },
+              { id: "note", label: "Lecture Notes", icon: BookOpen },
+              { id: "pyq", label: "Question Papers", icon: FileText },
+              { id: "premium", label: "Cheat Sheets", icon: Sparkles },
+            ].map((type) => (
+              <button
+                key={type.id}
+                onClick={() =>
+                  setActiveFilter((prev) => ({ ...prev, type: type.id }))
+                }
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  activeFilter.type === type.id
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <type.icon
+                  size={18}
+                  className={
+                    activeFilter.type === type.id
+                      ? "text-blue-600"
+                      : "text-slate-400"
+                  }
+                />
+                {type.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
+            Subjects
+          </h3>
+          <div className="space-y-1">
+            {MOCK_DB.subjects.map((sub) => (
+              <button
+                key={sub.id}
+                onClick={() =>
+                  setActiveFilter((prev) => ({ ...prev, subject: sub.id }))
+                }
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                  activeFilter.subject === sub.id
+                    ? "bg-slate-50 text-slate-900 font-bold"
+                    : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full bg-${sub.color}-500`} />{" "}
+                {sub.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="flex-1 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">
+            {viewType === "store"
+              ? "Cheat Sheets"
+              : viewType === "pyqs"
+              ? "Question Papers"
+              : "Library"}
+          </h2>
+          <p className="text-slate-500 text-sm">
+            Showing {resources.length} resources
+          </p>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              className="bg-white h-64 rounded-2xl border border-slate-100 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : resources.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-32 text-center bg-white rounded-3xl border border-slate-200 border-dashed">
+          <Search className="text-slate-400 mb-4" size={32} />
+          <h3 className="text-xl font-bold text-slate-900">
+            No resources found
+          </h3>
+          <p className="text-slate-500 mt-2">Try adjusting your filters.</p>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 animate-enter">
+          {resources.map((item) => (
+            <div
+              key={item.id}
+              onClick={() => setActiveItem(item)}
+              className="bg-white rounded-2xl border border-slate-200 p-0 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-900/5 transition-all duration-300 cursor-pointer flex flex-col h-full relative overflow-hidden group"
+            >
+              <div
+                className={`h-2 w-full bg-${
+                  item.subject === "DSA"
+                    ? "purple"
+                    : item.subject === "OS"
+                    ? "blue"
+                    : "emerald"
+                }-500`}
+              ></div>
+              <div className="p-6 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-4">
+                  <Badge
+                    color={
+                      item.subject === "DSA"
+                        ? "purple"
+                        : item.subject === "OS"
+                        ? "blue"
+                        : "emerald"
+                    }
+                  >
+                    {item.subject}
+                  </Badge>
+                  {item.isPremium && (
+                    <Sparkles
+                      size={16}
+                      className="text-amber-500 fill-amber-500"
+                    />
+                  )}
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2 leading-snug group-hover:text-blue-600 transition-colors">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-slate-500 mb-6 line-clamp-2 leading-relaxed">
+                  {item.desc}
+                </p>
+                <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
+                  <div className="flex items-center gap-4 text-xs font-medium text-slate-400">
+                    <span className="flex items-center gap-1">
+                      <Download size={14} /> {item.downloads}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Star
+                        size={14}
+                        className="text-amber-400"
+                        fill="currentColor"
+                      />{" "}
+                      {item.rating}
+                    </span>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+);
