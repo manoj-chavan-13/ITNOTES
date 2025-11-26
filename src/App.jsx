@@ -1187,30 +1187,36 @@ export default function App() {
 // --- SUB-VIEWS (Extracted for cleaner App component) ---
 
 const HomeView = ({ resources, navigate, setActiveItem }) => (
-  <div className="space-y-24 py-12 animate-enter">
-    <section className="relative grid lg:grid-cols-2 gap-12 items-center">
-      <div className="text-left space-y-8">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm text-slate-800 text-xs font-bold uppercase tracking-widest mb-4">
-          <Sparkles size={14} className="text-yellow-500" /> Community Driven •
-          Free Forever
+  <div className="space-y-32 py-16 animate-enter">
+    {/* HERO SECTION */}
+    <section className="relative grid lg:grid-cols-2 gap-16 items-center">
+      <div className="text-left space-y-10 relative z-10">
+        <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-slate-200 shadow-xl shadow-slate-200/50 text-slate-800 text-sm font-bold uppercase tracking-widest mb-6 transition-transform hover:scale-105 cursor-default">
+          <Sparkles size={16} className="text-yellow-500 fill-yellow-500" />
+          <span className="bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+            Community Driven • Free Forever
+          </span>
         </div>
-        <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
-          Notes that help you <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
+
+        <h1 className="text-6xl md:text-8xl font-extrabold text-slate-900 tracking-tight leading-[1] drop-shadow-sm">
+          Notes that are <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">
             Engineered to Excel.
           </span>
         </h1>
-        <p className="text-lg md:text-xl text-slate-600 max-w-lg leading-relaxed">
+
+        <p className="text-xl md:text-2xl text-slate-600 max-w-xl leading-relaxed font-medium">
           The ultimate open-source library for engineering students.
           High-quality handwritten notes, verified PYQ solutions, and
           last-minute cheat sheets.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 pt-2">
+
+        <div className="flex flex-col sm:flex-row gap-6 pt-4">
           <Button
             size="lg"
             onClick={() => navigate("library")}
             icon={ArrowRight}
-            className="h-14 px-8 text-lg shadow-xl shadow-blue-600/20 hover:shadow-blue-600/30"
+            className="h-16 px-10 text-xl shadow-2xl shadow-blue-600/30 hover:shadow-blue-600/50 hover:scale-105 transition-all duration-300"
           >
             Start Learning
           </Button>
@@ -1219,73 +1225,267 @@ const HomeView = ({ resources, navigate, setActiveItem }) => (
             variant="secondary"
             onClick={() => navigate("pyqs")}
             icon={FileText}
-            className="h-14 px-8 text-lg bg-white border-slate-200"
+            className="h-16 px-10 text-xl bg-white border-slate-200 shadow-xl shadow-slate-200/50 hover:scale-105 transition-all duration-300"
           >
             View Papers
           </Button>
         </div>
-      </div>
-      <div className="relative hidden lg:block">
-        <div className="absolute inset-0 bg-gradient-to-tr from-blue-100 to-purple-100 rounded-full blur-3xl opacity-60"></div>
-        <div className="relative bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
-          <div className="flex justify-between items-start mb-8">
-            <div>
-              <h3 className="text-2xl font-bold text-slate-900">
-                Data Structures
-              </h3>
-              <p className="text-slate-500">Unit 3: Graph Algorithms</p>
-            </div>
-            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
-              <LayoutGrid size={24} />
+
+        <div className="flex items-center gap-6 pt-4">
+          <div className="flex -space-x-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className={`w-12 h-12 rounded-full border-4 border-white bg-slate-200 shadow-md bg-cover`}
+                style={{
+                  backgroundImage: `url(https://i.pravatar.cc/100?img=${
+                    i + 10
+                  })`,
+                }}
+              ></div>
+            ))}
+            <div className="w-12 h-12 rounded-full border-4 border-white bg-slate-900 text-white flex items-center justify-center text-xs font-bold shadow-md">
+              +15k
             </div>
           </div>
-          <div className="space-y-4">
-            <div className="h-4 bg-slate-200 rounded w-3/4"></div>
-            <div className="h-4 bg-slate-200 rounded w-1/2"></div>
+          <div className="text-sm font-bold text-slate-600">
+            <div className="text-slate-900 text-lg">Trusted by 15,000+</div>
+            <div className="text-slate-400 font-medium">
+              Engineering Students
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Hero Visuals */}
+      <div className="relative hidden lg:block perspective-[2000px] group">
+        <div className="absolute inset-0 bg-gradient-to-tr from-blue-400/20 via-purple-400/20 to-pink-400/20 rounded-full blur-[100px] animate-pulse"></div>
+
+        {/* Floating Cards Composition */}
+        <div className="relative transform rotate-y-[-12deg] rotate-x-[5deg] group-hover:rotate-y-[-5deg] group-hover:rotate-x-[0deg] transition-all duration-700 ease-out">
+          {/* Back Card */}
+          <div className="absolute top-10 -right-10 bg-white p-6 rounded-[2rem] shadow-2xl border border-slate-100 opacity-60 scale-90 blur-[1px]">
+            <div className="w-64 h-80"></div>
+          </div>
+
+          {/* Main Card */}
+          <div className="relative bg-white/80 backdrop-blur-2xl border border-white/60 p-10 rounded-[2.5rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)]">
+            <div className="flex justify-between items-start mb-10">
+              <div>
+                <Badge color="purple" className="mb-2">
+                  Top Rated
+                </Badge>
+                <h3 className="text-3xl font-extrabold text-slate-900">
+                  Data Structures
+                </h3>
+                <p className="text-slate-500 font-medium text-lg mt-1">
+                  Graph Algorithms • Unit 3
+                </p>
+              </div>
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-indigo-100 rounded-2xl flex items-center justify-center text-purple-600 shadow-inner">
+                <LayoutGrid size={32} />
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                  <FileText size={20} />
+                </div>
+                <div className="flex-1">
+                  <div className="h-2.5 bg-slate-200 rounded-full w-24 mb-2"></div>
+                  <div className="h-2 bg-slate-100 rounded-full w-16"></div>
+                </div>
+                <Download size={20} className="text-slate-300" />
+              </div>
+              <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                  <CheckCircle2 size={20} />
+                </div>
+                <div className="flex-1">
+                  <div className="h-2.5 bg-slate-200 rounded-full w-32 mb-2"></div>
+                  <div className="h-2 bg-slate-100 rounded-full w-20"></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-10 flex justify-between items-center">
+              <div className="flex -space-x-2">
+                <div className="w-8 h-8 rounded-full bg-slate-200 border-2 border-white"></div>
+                <div className="w-8 h-8 rounded-full bg-slate-300 border-2 border-white"></div>
+                <div className="w-8 h-8 rounded-full bg-slate-400 border-2 border-white"></div>
+              </div>
+              <Button size="md" className="rounded-xl font-bold">
+                Preview Note
+              </Button>
+            </div>
+          </div>
+
+          {/* Floating Element */}
+          <div
+            className="absolute -bottom-10 -left-10 bg-white p-5 rounded-3xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.15)] animate-bounce"
+            style={{ animationDuration: "3s" }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="bg-green-100 p-2 rounded-full">
+                <CheckCircle2 size={24} className="text-green-600" />
+              </div>
+              <div>
+                <div className="font-bold text-slate-900">Verified</div>
+                <div className="text-xs text-slate-500">By Toppers</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section>
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <TrendingUp className="text-rose-500" /> Trending Now
-        </h2>
-        <button
-          onClick={() => navigate("library")}
-          className="text-sm font-bold text-blue-600 hover:underline"
+    {/* STATS */}
+    <section className="grid grid-cols-2 md:grid-cols-4 gap-8 py-8 border-y border-slate-200">
+      {[
+        { label: "Active Learners", val: "15,000+", icon: User },
+        { label: "Total Resources", val: "2,400+", icon: FileText },
+        { label: "Institutions", val: "50+", icon: GraduationCap },
+        { label: "Contributors", val: "120+", icon: Trophy },
+      ].map((stat, idx) => (
+        <div
+          key={idx}
+          className="flex flex-col items-center justify-center text-center space-y-2 group"
         >
-          View All
-        </button>
+          <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors mb-2">
+            <stat.icon size={24} />
+          </div>
+          <div className="text-3xl font-extrabold text-slate-900">
+            {stat.val}
+          </div>
+          <div className="text-sm font-bold text-slate-400 uppercase tracking-wide">
+            {stat.label}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <div className="flex items-end justify-between mb-12">
+        <div>
+          <h2 className="text-4xl font-extrabold text-slate-900 mb-4 flex items-center gap-3">
+            <span className="bg-rose-100 p-2 rounded-xl">
+              <Flame className="text-rose-500" size={32} fill="currentColor" />
+            </span>
+            Trending Now
+          </h2>
+          <p className="text-lg text-slate-500 max-w-2xl">
+            Most downloaded resources by students from your university this
+            week.
+          </p>
+        </div>
+        <Button
+          variant="ghost"
+          onClick={() => navigate("library")}
+          className="hidden sm:flex group text-blue-600 hover:bg-blue-50"
+        >
+          View Full Library{" "}
+          <ArrowRight className="group-hover:translate-x-1 transition-transform" />
+        </Button>
       </div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
         {resources.slice(0, 4).map((item) => (
           <div
             key={item.id}
             onClick={() => setActiveItem(item)}
-            className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer group"
+            className="group relative bg-white rounded-[2rem] border border-slate-200 p-6 hover:shadow-2xl hover:shadow-blue-900/10 hover:-translate-y-2 transition-all duration-300 cursor-pointer h-full flex flex-col"
           >
-            <div className="flex justify-between items-start mb-4">
-              <div
-                className={`w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold ${
-                  item.subject === "DSA"
-                    ? "bg-purple-100 text-purple-700"
-                    : "bg-blue-100 text-blue-700"
-                }`}
-              >
-                {item.subject.substring(0, 2)}
-              </div>
-              <div className="text-xs font-bold text-slate-400 flex items-center gap-1">
+            <div className="absolute top-6 right-6 z-10">
+              <div className="bg-white/90 backdrop-blur border border-slate-100 shadow-sm px-3 py-1 rounded-full text-xs font-bold text-slate-600 flex items-center gap-1">
                 <Star size={12} className="text-amber-400 fill-amber-400" />{" "}
                 {item.rating}
               </div>
             </div>
-            <h3 className="font-bold text-slate-900 mb-1 group-hover:text-blue-600 transition-colors line-clamp-2">
+
+            <div className="mb-6 relative">
+              <div
+                className={`w-20 h-20 rounded-3xl flex items-center justify-center text-2xl shadow-lg mb-6 ${
+                  item.subject === "DSA"
+                    ? "bg-purple-100 text-purple-600"
+                    : "bg-blue-100 text-blue-600"
+                }`}
+              >
+                {item.subject === "DSA" ? (
+                  <LayoutGrid size={32} />
+                ) : (
+                  <FileText size={32} />
+                )}
+              </div>
+
+              <Badge color={item.subject === "DSA" ? "purple" : "blue"}>
+                {item.subject}
+              </Badge>
+            </div>
+
+            <h3 className="text-xl font-bold text-slate-900 mb-3 leading-snug group-hover:text-blue-600 transition-colors">
               {item.title}
             </h3>
+
+            <p className="text-slate-500 text-sm leading-relaxed mb-6 line-clamp-2">
+              {item.desc}
+            </p>
+
+            <div className="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">
+              <div className="flex flex-col">
+                <span className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">
+                  Downloads
+                </span>
+                <span className="text-sm font-bold text-slate-900 flex items-center gap-1">
+                  <Download size={14} /> {item.downloads}
+                </span>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-slate-50 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm">
+                <ArrowRight size={20} />
+              </div>
+            </div>
           </div>
         ))}
+      </div>
+    </section>
+
+    {/* Massive CTA */}
+    <section className="relative overflow-hidden rounded-[3rem] bg-slate-900 px-8 py-24 text-center text-white shadow-2xl">
+      <div className="absolute top-0 left-0 w-full h-full">
+        <div className="absolute top-10 left-10 w-64 h-64 bg-blue-500/30 rounded-full blur-[100px]"></div>
+        <div className="absolute bottom-10 right-10 w-64 h-64 bg-purple-500/30 rounded-full blur-[100px]"></div>
+      </div>
+
+      <div className="relative z-10 max-w-3xl mx-auto space-y-8">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-blue-200 text-sm font-bold">
+          <Zap size={16} className="fill-blue-200" /> Start optimizing your
+          grades
+        </div>
+        <h2 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
+          Ready to join the <br />
+          <span className="text-blue-400">Top 1%?</span>
+        </h2>
+        <p className="text-slate-300 text-xl leading-relaxed">
+          Get unlimited access to thousands of handwritten notes, expert
+          solutions, and exam strategies. No credit card required.
+        </p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <Button
+            variant="premium"
+            size="lg"
+            className="h-14 px-8 text-lg w-full sm:w-auto"
+            onClick={() => navigate("register")}
+          >
+            Get Started for Free
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-14 px-8 text-lg border-slate-700 text-white hover:bg-white/5 hover:text-white hover:border-white w-full sm:w-auto"
+          >
+            Explore Library
+          </Button>
+        </div>
       </div>
     </section>
   </div>
